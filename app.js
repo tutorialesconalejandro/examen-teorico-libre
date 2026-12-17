@@ -101,4 +101,105 @@
       }, 1500);
     });
   });
+  // Multi-language support (ES / AR / EN / FR / DE / PT) via ?lang= or selector
+  const langSelect = document.getElementById("lang-select");
+  const LANG_KEY = "dgt-por-libre-lang";
+  let currentLang = "es";
+
+  function applyLang(lang) {
+    const dict = (window.I18N && window.I18N[lang]) || window.I18N.es;
+    currentLang = window.I18N && window.I18N[lang] ? lang : "es";
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = dict.dir || "ltr";
+    if (langSelect) langSelect.value = currentLang;
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const k = el.dataset.i18nHtml;
+      if (dict[k]) el.innerHTML = dict[k];
+    });
+
+    // Translate key section headings & cards cleanly
+    const mapText = [
+      [".progress-label", "progLabel"],
+      [".progress-hint", "progHint"],
+      ["#reset-progress", "resetBtn"],
+      ["#requisitos .step-badge", "p0Badge"],
+      ["#requisitos h2", "p0Title"],
+      ["#requisitos .section-head p", "p0Sub"],
+      ["#paso-1 .step-badge", "p1Badge"],
+      ["#paso-1 h2", "p1Title"],
+      ["#paso-1 .section-head p", "p1Sub"],
+      ["#paso-1 .step-done-pill span", "markP1"],
+      ["#paso-1 .btn-primary", "p1Btn"],
+      ["#paso-2 .step-badge", "p2Badge"],
+      ["#paso-2 h2", "p2Title"],
+      ["#paso-2 .section-head p", "p2Sub"],
+      ["#paso-2 .step-done-pill span", "markP2"],
+      ["#paso-2 .btn-primary", "p2Btn1"],
+      ["#paso-2 .btn-secondary", "p2Btn2"],
+      ["#paso-3 .step-badge", "p3Badge"],
+      ["#paso-3 h2", "p3Title"],
+      ["#paso-3 .step-done-pill span", "markP3"],
+      ["#paso-3 .btn-red", "p3Btn"],
+      ["#generador h3", "genTitle"],
+      ["label[for='permiso-select']", "lblPermiso"],
+      ["label[for='provincia-input']", "lblProv"],
+      ["#despues .step-badge", "p4Badge"],
+      ["#despues h2", "p4Title"],
+      ["#despues .section-head p", "p4Sub"],
+      ["#faq .step-badge", "faqBadge"],
+      ["#faq h2", "faqTitle"],
+    ];
+    mapText.forEach(([sel, key]) => {
+      const el = document.querySelector(sel);
+      if (el && dict[key]) el.textContent = dict[key];
+    });
+    const mapHtml = [
+      ["#paso-3 .section-head p", "p3Sub"],
+      ["#generador .generator-head p", "genSub"],
+    ];
+    mapHtml.forEach(([sel, key]) => {
+      const el = document.querySelector(sel);
+      if (el && dict[key]) el.innerHTML = dict[key];
+    });
+    const reqCards = document.querySelectorAll("#requisitos .check-card");
+    if (reqCards.length === 3) {
+      [["c1Title", "c1Text"], ["c2Title", "c2Text"], ["c3Title", "c3Text"]].forEach(([tk, pk], idx) => {
+        const h3 = reqCards[idx].querySelector("h3");
+        const p = reqCards[idx].querySelector("p");
+        const sp = reqCards[idx].querySelector(".check-toggle span");
+        if (h3 && dict[tk]) h3.textContent = dict[tk];
+        if (p && dict[pk]) p.innerHTML = dict[pk];
+        if (sp && dict.doneLbl) sp.textContent = dict.doneLbl;
+      });
+    }
+    const ql = document.querySelectorAll(".quick-links-mini a span:first-child");
+    ["ql1", "ql2", "ql3"].forEach((k, idx) => {
+      if (ql[idx] && dict[k]) ql[idx].textContent = dict[k];
+    });
+    document.querySelectorAll(".btn-copy").forEach((b) => {
+      if (dict.copyBtn) b.textContent = dict.copyBtn;
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = (params.get("lang") || "").toLowerCase().slice(0, 2);
+  let savedLang = "";
+  try { savedLang = localStorage.getItem(LANG_KEY) || ""; } catch {}
+  const navLang = (navigator.language || "es").toLowerCase().slice(0, 2);
+  const initLang = (window.I18N && window.I18N[urlLang]) ? urlLang
+    : (window.I18N && window.I18N[savedLang]) ? savedLang
+    : (window.I18N && window.I18N[navLang]) ? navLang : "es";
+  applyLang(initLang);
+
+  if (langSelect) {
+    langSelect.addEventListener("change", () => {
+      try { localStorage.setItem(LANG_KEY, langSelect.value); } catch {}
+      applyLang(langSelect.value);
+    });
+  }
 })();
